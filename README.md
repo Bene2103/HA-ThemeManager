@@ -1,11 +1,16 @@
 # Theme Manager für Home Assistant
 
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration)
-[![Validate](https://github.com/Bene2103/HA-ThemeManager/actions/workflows/validate.yaml/badge.svg)](https://github.com/Bene2103/HA-ThemeManager/actions/workflows/validate.yaml)
 
 Bearbeite dein aktives YAML-Theme in der Seitenleiste. Probiere Farben, Transparenz und Hintergrundbilder direkt im Dashboard aus. Die Galerie zeigt, wo Bilder verwendet werden. Beim Speichern legt die Integration eine Sicherung an.
 
+## Lizenz ab v0.7.0
+
+Copyright 2026 Bene2103. Die [PolyForm Noncommercial License 1.0.0](LICENSE) erlaubt private Nutzung sowie Änderungen für nichtkommerzielle Zwecke. Für eine kommerzielle Nutzung ist eine gesonderte Erlaubnis erforderlich. Bei Weitergabe gelten die Bedingungen der Lizenz. Der Lizenztext liegt auch im Integrationsordner.
+
 ## Installation über HACS
+
+Diese Integration ist ein benutzerdefiniertes Repository. Die Lizenz erfüllt die OSI-Anforderung des [HACS-Standardkatalogs](https://www.hacs.xyz/docs/publish/include/) nicht. Daher ist bei der vollständigen HACS-Validierung ein Lizenzfehler zu erwarten.
 
 1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration) oder in HACS über das Drei-Punkte-Menü ein benutzerdefiniertes Repository hinzufügen. Adresse `https://github.com/Bene2103/HA-ThemeManager`, Typ **Integration**.
 2. **Theme Manager** herunterladen. Alternativ das ZIP aus dem [Release](https://github.com/Bene2103/HA-ThemeManager/releases/latest) in `/config/custom_components/theme_manager/` entpacken. Dort muss direkt die Datei `manifest.json` liegen.
