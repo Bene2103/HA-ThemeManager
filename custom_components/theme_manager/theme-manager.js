@@ -322,24 +322,56 @@ class ThemeManager extends HTMLElement {
       }
       undo.onclick = () => {
         for (const {field} of tones) delete this.changes[field];
+        if (blur) delete this.changes[blurId];
         delete this.changes[id];
         this.preview();
         this.syncColors();
       };
+      const card = key === "ha-card-background" || key === "card-background-color";
       let slider;
       if (opacity) {
         const row = document.createElement("div");
         row.className = "opacity";
-        row.innerHTML = 'Deckkraft <input type="range" min="0" max="100"><span></span>';
+        const caption = card ? 'Transparenz' : 'Deckkraft';
+        row.innerHTML = caption+' <input type="range" min="0" max="100"><span></span>';
         slider = row.querySelector("input");
-        slider.setAttribute("aria-label","Deckkraft "+label);
+        slider.setAttribute("aria-label",caption+" "+label);
         section.append(row);
       }
-      const control = {id,key,picker,slider,undo,tones,strip:section.querySelector(".tones span")};
+      const blurId = card && this.field("ha-card-backdrop-filter");
+      const original = blurId && this.data.values[blurId].trim();
+      const match = original && original.match(/^blur\((\d+(?:\.\d+)?)px\)$/i);
+      let blur;
+      if (original === "none" || match) {
+        const row = document.createElement("div");
+        row.className = "opacity";
+        row.innerHTML = 'Unschärfe <input type="range" min="0" aria-label="Unschärfe hinter Karten"><span></span>';
+        blur = row.querySelector("input");
+        blur.max = Math.max(40, Number(match?.[1] || 0));
+        blur.step = match?.[1].includes(".") ? "0.1" : "1";
+        blur.oninput = () => {
+          const value = Number(blur.value);
+          if (value === Number(match?.[1] || 0)) delete this.changes[blurId];
+          else this.changes[blurId] = value ? "blur("+value+"px)" : "none";
+          this.$("output").textContent = "";
+          this.preview();
+          this.syncColors();
+        };
+        section.append(row);
+        const linked = [
+          ["app-header-backdrop-filter","Kopfzeile"],
+          ["ha-dialog-surface-backdrop-filter","Dialoge"]
+        ].filter(([name])=>this.data.values[this.field(name)]?.includes("--ha-card-backdrop-filter"));
+        const note = document.createElement("small");
+        note.textContent = "Unschärfe" + (blurId.startsWith("global/") ? " für Hell und Dunkel" : "") +
+          (linked.length ? " · auch für "+linked.map(entry=>entry[1]).join(" und ") : "");
+        if (linked.length || blurId.startsWith("global/")) section.append(note);
+      }
+      const control = {id,key,picker,slider,undo,tones,card,blur,blurId,strip:section.querySelector(".tones span")};
       this.controls.push(control);
       const change = () => {
         if (tones.length) this.generatePalette(id,picker.value);
-        const alpha = slider ? Number(slider.value)/100 : control.alpha;
+        const alpha = slider ? (card ? 100-Number(slider.value) : Number(slider.value))/100 : control.alpha;
         const rgb = picker.value.slice(1).match(/../g).map(x=>parseInt(x,16));
         this.changes[id] = alpha === 1 ? picker.value : "rgba("+rgb.join(", ")+", "+alpha+")";
         this.$("output").textContent = "";
@@ -380,10 +412,15 @@ class ThemeManager extends HTMLElement {
       if (c.picker.value !== hex) c.picker.value = hex;
       c.alpha = channels ? Number(channels[4] ?? 1) : rgba[3]/255;
       if (c.slider) {
-        c.slider.value = Math.round(c.alpha*100);
+        c.slider.value = c.card ? 100-Math.round(c.alpha*100) : Math.round(c.alpha*100);
         c.slider.nextElementSibling.textContent = c.slider.value+" %";
       }
-      c.undo.disabled = !(c.id in this.changes) && !c.tones.some(({field})=>field in this.changes);
+      if (c.blur) {
+        const filter = this.changes[c.blurId] ?? this.data.values[c.blurId];
+        c.blur.value = filter.match(/[\d.]+/)?.[0] ?? 0;
+        c.blur.nextElementSibling.textContent = c.blur.value+" px";
+      }
+      c.undo.disabled = !(c.blurId in this.changes) && !(c.id in this.changes) && !c.tones.some(({field})=>field in this.changes);
     }
     probe.remove();
   }

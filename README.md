@@ -36,11 +36,15 @@ Im Hauptfenster aktiviert **Mein Theme** die Auswahl direkt für dein Benutzerpr
 
 Wenn du die Hauptfarbe änderst, berechnet der Editor die vorhandenen Farbstufen im selben Bereich neu. Die Mitte entspricht der Hauptfarbe. Links werden die Farben dunkler, rechts heller. **Abstufungen erzeugen** berechnet die Palette zur bisherigen Hauptfarbe. Der Pfeil setzt Hauptfarbe und Palette gemeinsam zurück. Erst **Speichern** übernimmt die Änderung. Ohne passende Farbstufen im Theme bleibt der Regler für die Hauptfarbe unverändert.
 
+## Karteneffekte
+
+Unter **Karten** bedeutet 0 % Transparenz einen deckenden Hintergrund und 100 % einen vollständig durchsichtigen. Text und Symbole behalten ihre eigene Farbe. Die Unschärfe ist bei teilweise transparenten Karten vor einem Bild besonders gut sichtbar. 0 px schaltet den Filter aus. Der Regler erscheint, wenn das Theme für ha-card-backdrop-filter einen einfachen blur-Wert in Pixeln oder none definiert. Verknüpfte Kopfzeilen und Dialoge übernehmen die Änderung. Der Pfeil setzt Kartenfarbe, Transparenz und Unschärfe zusammen zurück.
+
 ## Live-Vorschau
 
 Dashboard oben auswählen und **Live im Dashboard** drücken. Das echte Dashboard bleibt interaktiv. Änderungen an Geräten wirken normal. Der schwebende Editor lässt sich einklappen. Zurück zum Theme Manager in der Seitenleiste übernimmt den Entwurf bei unveränderter Datei. **Beenden** entfernt die Vorschau. Ein Neuladen des Browser-Tabs oder Profil-Themewechsel beendet die Live-Sitzung und verwirft offene Änderungen.
 
-Wähle Hell oder Dunkel und tippe auf ein Farbfeld. Unter jedem Namen steht, für welche Modi die Farbe gilt. Für Karten und Kopfzeile lässt sich die Deckkraft einstellen. Der Pfeil setzt die Farbe zurück. Die Vorschau gilt nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
+Wähle Hell oder Dunkel und tippe auf ein Farbfeld. Unter jedem Namen steht, für welche Modi die Farbe gilt. Bei Karten zeigt der Regler die Transparenz an, bei der Kopfzeile die Deckkraft. Der Pfeil setzt die Farbe zurück. Die Vorschau gilt nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
 
 ## Hintergrund
 

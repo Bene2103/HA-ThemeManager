@@ -24,7 +24,7 @@ async def async_setup(hass, config):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="theme-manager", webcomponent_name="theme-manager-panel",
         sidebar_title="Theme Manager", sidebar_icon="mdi:palette",
-        module_url=f"{module}?v=083", require_admin=True,
+        module_url=f"{module}?v=084", require_admin=True,
     )
     lock = asyncio.Lock()
 

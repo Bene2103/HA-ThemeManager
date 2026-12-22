@@ -24,3 +24,4 @@ Example:
   ha-color-primary-80: "#aabbcc"
   ha-color-primary-90: "#aabbcc"
   ha-color-primary-95: "#aabbcc"
+  ha-card-backdrop-filter: blur(20px)
