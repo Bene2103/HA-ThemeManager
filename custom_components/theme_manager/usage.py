@@ -45,18 +45,19 @@ async def image_usage(hass, ids=None):
             raise
         if not isinstance(config, Mapping):
             raise ValueError("Invalid dashboard")
-        scan(config, "Dashboard " + (path or "Übersicht"))
+        scan(config, {"kind": "dashboard", "name": path})
 
     for user in await hass.auth.async_get_users():
         store = await async_user_store(hass, user.id)
-        scan(store.data, "Benutzerprofil " + (user.name or "ohne Namen"))
+        scan(store.data, {"kind": "userProfile", "name": user.name})
 
     persons = hass.data[getattr(person_const, "DATA_PERSON", "person")]
     for collection in (persons.storage_collection, persons.yaml_collection):
         for person in collection.async_items():
-            scan(person, "Personenprofil " + (person.get("name") or "ohne Namen"))
+            scan(person, {"kind": "personProfile", "name": person.get("name")})
     for state in hass.states.async_all("person"):
-        scan(state.attributes, "Personenprofil " + (state.attributes.get("friendly_name") or state.entity_id))
+        scan(state.attributes, {"kind": "personProfile",
+                                "name": state.attributes.get("friendly_name") or state.entity_id})
     return hits
 
 

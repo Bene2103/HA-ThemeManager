@@ -19,7 +19,7 @@ const assert=require("node:assert/strict");
    });
    const el=document.createElement("theme-manager-panel");
    const images=[{id:"old",name:"Berge.jpg"}];
-   el.hass={fetchWithAuth:async (url,{method,body})=>{
+   el.hass={language:"de",fetchWithAuth:async (url,{method,body})=>{
      if(url!=="/api/image/upload" || method!=="POST" || !(body instanceof FormData)) throw Error();
      const file=body.get("file");
      if(file.name==="bad.png")return {ok:false};
@@ -29,17 +29,18 @@ const assert=require("node:assert/strict");
    },selectedTheme:{theme:"Example"},themes:{theme:"Example",darkMode:true,themes:{Example:{},Ocean:{}}},callWS:async msg=>{
      if(msg.type==="theme_manager/image_usage"){
        if(window.failUsage) throw Error();
-       return {old:window.free ? [] : ["Dashboard Küche","Benutzerprofil Max"],new:[]};
+       return {old:window.free ? [] : [{kind:"dashboard",name:"Küche"},{kind:"userProfile",name:"Max"}],new:[]};
      }
      if(msg.type==="image/list") return structuredClone(images);
      if(msg.type==="theme_manager/delete_image"){
        if(msg.image_id!=="old" || window.failDelete) throw Error();
-       if(window.used) return {used_by:["Dashboard Küche","Personenprofil"]};
+       if(window.used) return {used_by:[{kind:"dashboard",name:"Küche"},{kind:"personProfile",name:"Max"}]};
        images.splice(images.findIndex(i=>i.id===msg.image_id),1);
        return {used_by:[]};
      }
      if(msg.theme==="Ocean") return {...structuredClone(data),name:"Ocean"};
      if(msg.theme!=="Example")throw Error("wrong theme");
+     if(window.failSave && msg.changes) throw {code:"stale",message:"stale"};
      window.last=msg;
      return structuredClone(data);
    }};
@@ -55,7 +56,27 @@ const assert=require("node:assert/strict");
    ["-c","import sys,json;sys.path.insert(0,'custom_components/theme_manager');from editor import edit;print(json.dumps(edit('tests','example.yaml')))"],{encoding:"utf8"})));
  await page.waitForSelector('input[aria-label="Hauptfarbe"]');
  assert.equal(await page.inputValue("#theme"),"Example");
- await page.fill('input[aria-label="Hauptfarbe"]',"#112233");
+ const language = value=>page.evaluate(language=>{
+   const app=document.querySelector("home-assistant");
+   app.hass={...app.hass,language};
+   const panel=document.querySelector("theme-manager-panel");
+   if(panel) panel.hass=app.hass;
+ },value);
+ await language("en-US");
+ assert.equal(await page.textContent("#live"),"Live preview");
+ assert.equal(await page.getAttribute("#theme","aria-label"),"My theme");
+ await page.fill('input[aria-label="Primary color"]',"#112233");
+ await page.evaluate(()=>window.failSave=true);
+ await page.click("#save");
+ assert.match(await page.textContent("output"),/file has changed/);
+ await page.evaluate(()=>window.failSave=false);
+ await language("de-AT");
+ assert.match(await page.textContent("output"),/Datei wurde geändert/);
+ assert.equal(await page.inputValue('input[aria-label="Hauptfarbe"]'),"#112233");
+ await language("fr");
+ assert.equal(await page.textContent("#save"),"Save (1)");
+ assert.equal(await page.inputValue('input[aria-label="Primary color"]'),"#112233");
+ await language("de-CH");
  page.once("dialog", dialog=>dialog.dismiss());
  await page.selectOption("#theme","Ocean");
  assert.equal(await page.inputValue("#theme"),"Example");
@@ -66,6 +87,9 @@ const assert=require("node:assert/strict");
  assert.ok(await page.isDisabled("#save"));
  await page.selectOption("#theme","default");
  assert.equal(await page.isVisible("main"),false);
+ await language(undefined);
+ await page.waitForFunction(()=>document.querySelector("theme-manager-panel").shadowRoot.querySelector("output").textContent.includes("default theme cannot be edited"));
+ await language("de");
  assert.ok(await page.isDisabled("#live"));
  await page.selectOption("#theme","");
  assert.equal(await page.textContent("h2"),"Example");
@@ -110,10 +134,18 @@ const assert=require("node:assert/strict");
  assert.equal(await page.inputValue("#image"),"/local/dark.jpg");
  assert.match(await page.textContent("#gallery"),/Dashboard Küche\s+Benutzerprofil Max/);
  assert.ok(await page.isDisabled(".delete"));
+
+ await language("es");
+ await page.waitForSelector("#gallery .usage");
+ assert.match(await page.textContent("#gallery"),/Dashboard Küche\s+User profile Max/);
+ assert.equal(await page.getAttribute(".delete","aria-label"),"Delete Berge.jpg");
+ await language("de");
+ await page.waitForSelector("#gallery .usage");
  await page.evaluate(()=>window.failUsage=true);
  await page.click("#refresh");
  assert.match(await page.textContent("#gallery"),/Prüfung fehlgeschlagen/);
  assert.ok(await page.isDisabled(".delete"));
+
  await page.evaluate(()=>{window.free=true;window.failUsage=false});
  await page.click("#refresh");
  assert.match(await page.textContent("#gallery"),/Keine Treffer/);
@@ -162,6 +194,13 @@ const assert=require("node:assert/strict");
  assert.ok(beforeLive.includes("#109090"));
  await page.click("#live");
  await page.waitForSelector("theme-manager-floating main input");
+ assert.deepEqual(await readColors(),beforeLive);
+ await language("en");
+ await page.waitForSelector('input[aria-label="Blur behind cards"]');
+ assert.deepEqual(await readColors(),beforeLive);
+ assert.equal(await page.textContent("#close"),"Exit");
+ await language("de");
+ await page.waitForSelector(blur);
  assert.deepEqual(await readColors(),beforeLive);
  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--ha-card-backdrop-filter").trim()),"blur(12px)");
  await page.fill(blur,"20");

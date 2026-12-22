@@ -38,18 +38,18 @@ async def run():
                                 yaml_collection=NS(async_items=lambda: [])),
                     "image_upload":NS(async_delete_item=delete)})
     with patch.dict(sys.modules, {"homeassistant.components."+k:v for k,v in modules.items()}):
-        assert await check_and_delete(hass,image) == ["Dashboard kitchen"]
+        assert await check_and_delete(hass,image) == [{"kind":"dashboard","name":"kitchen"}]
         loader.reset_mock()
         store.data["avatar"] = "second123"
         assert await image_usage(hass,[image,"second123","third"]) == {
-            image:["Dashboard kitchen"],"second123":["Benutzerprofil Max"],"third":[]}
+            image:[{"kind":"dashboard","name":"kitchen"}],"second123":[{"kind":"userProfile","name":"Max"}],"third":[]}
         loader.assert_awaited_once()
         loader.return_value = {}
         store.data["avatar"] = "media-source://image_upload/"+image
-        assert await check_and_delete(hass,image) == ["Benutzerprofil Max"]
+        assert await check_and_delete(hass,image) == [{"kind":"userProfile","name":"Max"}]
         store.data.clear()
         people.append({"picture":url.replace("original","256x256")})
-        assert await check_and_delete(hass,image) == ["Personenprofil ohne Namen"]
+        assert await check_and_delete(hass,image) == [{"kind":"personProfile","name":None}]
         people.clear()
         loader.side_effect = Missing
         try:

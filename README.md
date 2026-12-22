@@ -1,20 +1,32 @@
-# Theme Manager für Home Assistant
+# Theme Manager for Home Assistant
 
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration)
 
-Bearbeite dein aktives YAML-Theme in der Seitenleiste. Probiere Farben, Transparenz und Hintergrundbilder direkt im Dashboard aus. Die Galerie zeigt, wo Bilder verwendet werden. Beim Speichern legt die Integration eine Sicherung an.
+Edit your active YAML theme from the Home Assistant sidebar. Preview colors, card transparency, blur, and background images on your own dashboard before saving. The image gallery shows where uploaded images are used.
 
-## Lizenz ab v0.7.0
+**Interface language:** Starting with v0.9.0, Theme Manager follows the language of your Home Assistant profile. German profiles (including German regional variants) use German. All other languages default to English. This applies to the sidebar panel, live editor, image gallery, confirmations, and error messages. Theme names, dashboard names, and file names stay unchanged.
 
-Copyright 2026 Bene2103. Die [PolyForm Noncommercial License 1.0.0](LICENSE) erlaubt private Nutzung sowie Änderungen für nichtkommerzielle Zwecke. Für eine kommerzielle Nutzung ist eine gesonderte Erlaubnis erforderlich. Bei Weitergabe gelten die Bedingungen der Lizenz. Der Lizenztext liegt auch im Integrationsordner.
+**AI disclosure:** The author used OpenAI Codex to help write the integration, develop automated tests, and prepare this documentation.
 
-## Installation über HACS
+## Installation
 
-Diese Integration ist ein benutzerdefiniertes Repository. Die Lizenz erfüllt die OSI-Anforderung des [HACS-Standardkatalogs](https://www.hacs.xyz/docs/publish/include/) nicht. Daher ist bei der vollständigen HACS-Validierung ein Lizenzfehler zu erwarten.
+You need a Home Assistant administrator account, an installed YAML theme, and write access to the theme directory. Back up your themes before you start.
 
-1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration) oder in HACS über das Drei-Punkte-Menü ein benutzerdefiniertes Repository hinzufügen. Adresse `https://github.com/Bene2103/HA-ThemeManager`, Typ **Integration**.
-2. **Theme Manager** herunterladen. Alternativ das ZIP aus dem [Release](https://github.com/Bene2103/HA-ThemeManager/releases/latest) in `/config/custom_components/theme_manager/` entpacken. Dort muss direkt die Datei `manifest.json` liegen.
-3. In `/config/configuration.yaml` die Integration aktivieren. Vorhandene frontend-Einstellungen beibehalten, keinen zweiten frontend-Block anlegen. Das folgende Beispiel bindet den Ordner themes ein.
+### HACS
+
+1. [Open Theme Manager in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration). Alternatively, open **Custom repositories** from the HACS menu and add `https://github.com/Bene2103/HA-ThemeManager` as an **Integration**.
+2. Download **Theme Manager**.
+3. Follow the configuration steps below.
+
+Theme Manager is distributed as a custom repository. Its noncommercial license does not meet the [HACS default catalog requirements](https://www.hacs.xyz/docs/publish/include/), so the HACS license check fails.
+
+### Manual installation
+
+Download `theme_manager.zip` from the [latest release](https://github.com/Bene2103/HA-ThemeManager/releases/latest). Extract it into `/config/custom_components/theme_manager/`. Check that `manifest.json` is directly inside that folder.
+
+### Configuration
+
+Add `theme_manager: {}` to `/config/configuration.yaml`. Keep your existing theme configuration if you already have one. For a new setup, the following example loads themes from the `themes` directory. Merge the settings into any existing `frontend` section.
 
 ```yaml
 frontend:
@@ -23,47 +35,76 @@ frontend:
 theme_manager: {}
 ```
 
-4. Konfiguration prüfen und Home Assistant neu starten. Als Administrator **Theme Manager** in der Seitenleiste öffnen und unter **Mein Theme** ein installiertes Theme wählen. Das Panel lädt die Oberfläche automatisch.
-5. Bei einem Update von Version 0.6 oder älter die bisherige Ressource /local/theme-manager.js entfernen. Nur für die optionale alte Dashboard-Karte die Moduladresse auf /theme-manager-assets/theme-manager.js ändern und den Eintrag file unter theme_manager beibehalten. Browser vollständig neu laden.
+Check your configuration and restart Home Assistant. Open **Theme Manager** in the sidebar. The panel loads automatically.
 
-Die Integration sucht rekursiv in /config/themes/ nach einer eindeutigen .yaml-Datei mit dem ausgewählten Theme-Namen. Das eingebaute Standarddesign lässt sich nicht bearbeiten. Nur Administratoren dürfen Themes bearbeiten. Sichere vor der ersten Nutzung die Theme-Dateien. Die erste öffentliche Version wurde mit simuliertem Home Assistant getestet.
+The editor searches `/config/themes/` and its subdirectories for a single `.yaml` file containing the selected theme. Use one theme per file and give each theme a unique name. The editor supports single-line scalar values and optional `light` and `dark` modes. It leaves multiline blocks untouched. Includes, tags, aliases, and anchors inside theme files are unsupported.
 
-## Mein Theme
+## Choose a theme
 
-Im Hauptfenster aktiviert **Mein Theme** die Auswahl direkt für dein Benutzerprofil. **Automatisch** folgt der Servervorgabe. Das Home-Assistant-Standarddesign lässt sich auswählen, aber nicht bearbeiten. Der Name unter dem Menü zeigt das aktive Theme. Bei offenen Änderungen kannst du den Wechsel abbrechen und zuerst speichern. Der Schalter Hell/Dunkel bleibt für die Vorschau zuständig.
+Select a theme under **My theme** to activate it for your profile. **Automatic** follows the server default. The heading shows the active theme. You can select the built-in Home Assistant theme, but only file-based themes are editable.
 
-## Automatische Farbabstufungen
+**Selecting a theme affects your profile. Saving changes affects everyone using that theme.** If you have unsaved edits, you can cancel a theme switch and save first.
 
-Wenn du die Hauptfarbe änderst, berechnet der Editor die vorhandenen Farbstufen im selben Bereich neu. Die Mitte entspricht der Hauptfarbe. Links werden die Farben dunkler, rechts heller. **Abstufungen erzeugen** berechnet die Palette zur bisherigen Hauptfarbe. Der Pfeil setzt Hauptfarbe und Palette gemeinsam zurück. Erst **Speichern** übernimmt die Änderung. Ohne passende Farbstufen im Theme bleibt der Regler für die Hauptfarbe unverändert.
+## Customize colors and cards
 
-## Karteneffekte
+Choose **Light** or **Dark** for the preview. Each color field shows which modes it affects. The preview switch does not change Home Assistant’s underlying default color scheme.
 
-Unter **Karten** bedeutet 0 % Transparenz einen deckenden Hintergrund und 100 % einen vollständig durchsichtigen. Text und Symbole behalten ihre eigene Farbe. Die Unschärfe ist bei teilweise transparenten Karten vor einem Bild besonders gut sichtbar. 0 px schaltet den Filter aus. Der Regler erscheint, wenn das Theme für ha-card-backdrop-filter einen einfachen blur-Wert in Pixeln oder none definiert. Verknüpfte Kopfzeilen und Dialoge übernehmen die Änderung. Der Pfeil setzt Kartenfarbe, Transparenz und Unschärfe zusammen zurück.
+| Control | What it changes |
+| --- | --- |
+| **Primary color** | Primary color and existing shades in the same scope |
+| **Background** | Background color behind the dashboard image |
+| **Cards** | Card color, transparency, and blur |
+| **Header** | Header color and opacity |
+| **Text** and **Secondary text** | Primary and secondary text colors |
 
-## Live-Vorschau
+Changing the primary color regenerates existing shades from dark to light, with the selected color in the middle. Click **Generate shades** to rebuild the palette without changing the primary color. The reset arrow restores both the primary color and its shades.
 
-Dashboard oben auswählen und **Live im Dashboard** drücken. Das echte Dashboard bleibt interaktiv. Änderungen an Geräten wirken normal. Der schwebende Editor lässt sich einklappen. Zurück zum Theme Manager in der Seitenleiste übernimmt den Entwurf bei unveränderter Datei. **Beenden** entfernt die Vorschau. Ein Neuladen des Browser-Tabs oder Profil-Themewechsel beendet die Live-Sitzung und verwirft offene Änderungen.
+Under **Cards**, 0% **Transparency** means opaque and 100% means transparent. Text and icons keep their own colors. The header uses **Opacity**, where 100% means opaque.
 
-Wähle Hell oder Dunkel und tippe auf ein Farbfeld. Unter jedem Namen steht, für welche Modi die Farbe gilt. Bei Karten zeigt der Regler die Transparenz an, bei der Kopfzeile die Deckkraft. Der Pfeil setzt die Farbe zurück. Die Vorschau gilt nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
+**Blur** is most visible on translucent cards over an image. Set it to 0 px to turn it off. This slider appears when the theme defines `ha-card-backdrop-filter` as `none` or a simple pixel value such as `blur(20px)`. Headers and dialogs that reference the same filter also change. The card reset arrow restores color, transparency, and blur together.
 
-## Hintergrund
+## Preview on a dashboard
 
-Im gewünschten Modus **Hintergrund** öffnen und **Bild hochladen** wählen. JPG, PNG und GIF bis 9 MiB sind möglich. Der Upload geht sofort an die Bildverwaltung von Home Assistant. Die Galerie zeigt auch vorhandene Bilder dieser Bildverwaltung. Eine Miniatur anklicken, um das Original als Hintergrund auszuwählen. Die Auswahl ist markiert. **Galerie aktualisieren** liest die Liste erneut ein.
+Choose a dashboard and click **Live preview**. The preview is local to the current tab. **The dashboard remains interactive. Device controls still operate real devices.** Individual cards, views, and explicit dashboard backgrounds can override theme settings.
 
-**Speichern** übernimmt die Auswahl ins Theme. Beim Verwerfen bleibt das hochgeladene Bild in der Bildverwaltung. Wer die direkte Bildadresse kennt, kann das Original ohne Anmeldung abrufen. Nur geeignete Bilder hochladen. Dateien in /config/www werden nicht automatisch in der Galerie angezeigt.
+- **Collapse** collapses the floating editor. **Edit** opens it again.
+- Return to **Theme Manager** in the sidebar to keep editing your draft if the underlying file has not changed.
+- **Exit** ends the preview. Reloading the tab or changing the active profile theme can discard unsaved changes.
 
-**Verwendung anzeigen** – Beim Öffnen und über „Galerie aktualisieren“ prüft die Galerie alle Bilder gemeinsam. Unter jeder Miniatur stehen die erkannten Dashboard-Pfade, Profilnamen und Themes. Änderungen im Entwurf erscheinen sofort mit ihrem Modus. „Keine Treffer“ bedeutet, dass die Prüfung keine direkten Verweise gefunden hat. Bei „Status offen“ läuft die Prüfung noch oder sie ist fehlgeschlagen. Solange eine Verwendung bekannt ist oder der Status offen ist, bleibt Löschen gesperrt. Änderungen anderer Benutzer werden beim Aktualisieren sichtbar.
+## Background images
 
-**Bilder löschen** – Unter dem gewünschten Vorschaubild auf **Löschen** klicken und die Rückfrage bestätigen. Das Original wird sofort aus der gemeinsamen Bildverwaltung von Home Assistant entfernt. Die YAML-Sicherung enthält keine Bilder. Direkte Bildverweise im geladenen Entwurf und in den geladenen Themes blockieren das Löschen. In diesem Fall zuerst das Bild in allen betroffenen Modi ersetzen oder entfernen und speichern. Nach der Bestätigung prüft der Server alle registrierten Lovelace-Dashboards (einschließlich YAML), gespeicherte Frontend-Einstellungen aller Benutzer und Personenbilder. Ein Treffer blockiert das Löschen. Die Galerie nennt den Dashboard-Pfad bzw. die Art des Profilverweises. Bei einem Prüffehler wird der Löschvorgang abgebrochen. Die Prüfung verwendet interne Home-Assistant-Schnittstellen. Bei inkompatiblen Versionen bitte das Protokoll prüfen.
+Open **Background image** in the desired mode. Click **Upload image** to upload a JPG, PNG, or GIF up to 9 MiB. Select a thumbnail to use the original image, then choose its position and size. **No image** removes the image from the draft and reveals the background color.
 
-Die Prüfung erkennt direkte Bild-IDs, auch in verschachtelten Einstellungen und Vorschaubild-URLs. Dynamisch zusammengesetzte Adressen, externe Systeme und ungespeicherte Änderungen anderer Sitzungen sind nicht zuverlässig erkennbar. Sie gilt nur für das Löschen über diese Galerie. Nach dem Update Home Assistant neu starten und alle geöffneten Theme-Manager-Tabs vollständig neu laden.
+**Uploads are immediate.** Anyone with the direct image URL can view the original without signing in. Discarding the draft leaves the uploaded file in Home Assistant’s shared image library. Click **Save** to apply the selected background to the theme.
 
-Unter „Eigene Bildadresse“ kannst du alternativ einen lokalen Pfad oder eine HTTPS-Adresse eintragen. Wähle Position und Größe oder klicke „Ohne Bild“, um die Hintergrundfarbe zu sehen.
+For a local path or HTTPS URL, open **Custom image URL**. For example, a file at `/config/www/themes/photo.jpg` is available at `/local/themes/photo.jpg`. Files under `/local/` are publicly accessible and do not appear in the gallery automatically. The installation package contains no background photos.
 
-Für manuelle /local/-Adressen die Bilder vorab unter /config/www/themes/ ablegen. Dateien unter /local/ sind öffentlich abrufbar. Die Vorlage enthält im hellen Modus einen /config/-Pfad, den du durch eine erreichbare Bildadresse ersetzen solltest. Das ZIP enthält keine Fotos.
+### Check image usage and delete images
 
-## Sicherung und Einschränkungen
+Opening the gallery or clicking **Refresh gallery** checks all images. The gallery lists detected dashboard paths, profile names, and themes below each thumbnail. Changes in your draft appear immediately.
 
-Speichern ersetzt geänderte Werte durch YAML-Strings, legt die vorherige Version neben der Datei als .yaml.bak ab und ruft frontend.reload_themes auf. Bei einem Konflikt offene Änderungen kopieren und Neu laden wählen. Zur Wiederherstellung die .yaml.bak über die .yaml kopieren und frontend.reload_themes ausführen. Die Integration benötigt Schreibrechte im Theme-Ordner.
+- **In use** means the image is in use.
+- **No references found** means the check found no direct references.
+- **Status unknown** means the check is pending or failed. Deletion stays disabled while usage is unknown or a reference exists.
 
-Unterstützt werden einzelne Themes mit einzeiligen skalaren Werten und optionalen Modi light und dark. Keine Includes, Tags, Aliase oder Anker in der Datei. Mehrzeilige Blöcke bleiben unberührt.
+To remove an image, first replace it in every affected mode and save. Click **Delete** beneath the thumbnail and confirm. This permanently deletes the original from the shared image library. YAML backups do not contain images.
+
+The editor checks the draft and loaded themes. After confirmation, the server checks registered Lovelace dashboards, including YAML dashboards, saved frontend preferences for all users, and person pictures. A match or a failed check blocks deletion. These checks use internal Home Assistant interfaces. Check the logs if your version is incompatible.
+
+The gallery detects direct image IDs, including nested settings and thumbnail URLs. It may miss dynamically generated addresses, external references, and unsaved edits in other sessions. These safeguards apply only to deletions through Theme Manager.
+
+## Save and restore
+
+**Save** writes changed values as YAML strings, saves the previous file beside the original with a `.yaml.bak` extension, and calls `frontend.reload_themes`. Each save replaces the previous backup.
+
+If another editor changed the file, copy any edits you want to keep before clicking **Reload**. To restore a backup, replace the original `.yaml` file with its `.yaml.bak` copy and run `frontend.reload_themes`.
+
+## Updates
+
+After updating, restart Home Assistant and fully reload any open Theme Manager tabs.
+
+If upgrading from version 0.6 or earlier, remove the old `/local/theme-manager.js` dashboard resource. If you still use the optional legacy dashboard card, change its module URL to `/theme-manager-assets/theme-manager.js` and keep the `file` setting under `theme_manager` instead.
+
+## License
+
+Copyright 2026 Bene2103. Starting with v0.7.0, Theme Manager uses the [PolyForm Noncommercial License 1.0.0](LICENSE). It permits personal use and modifications for noncommercial purposes. Commercial use requires separate permission. Follow the license terms when redistributing the software. A copy of the license is included in the integration directory.

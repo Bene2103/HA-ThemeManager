@@ -6,7 +6,7 @@ import voluptuous as vol
 import yaml
 from homeassistant.components import panel_custom, websocket_api
 from homeassistant.helpers import config_validation as cv
-from .editor import edit_theme
+from .editor import ThemeError, edit_theme
 from .usage import check_and_delete, image_usage
 
 DOMAIN = "theme_manager"
@@ -24,7 +24,7 @@ async def async_setup(hass, config):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="theme-manager", webcomponent_name="theme-manager-panel",
         sidebar_title="Theme Manager", sidebar_icon="mdi:palette",
-        module_url=f"{module}?v=084", require_admin=True,
+        module_url=f"{module}?v=090", require_admin=True,
     )
     lock = asyncio.Lock()
 
@@ -37,7 +37,7 @@ async def async_setup(hass, config):
     @websocket_api.async_response
     async def handle(hass, connection, msg):
         if not connection.user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Nur für Administratoren.")
+            connection.send_error(msg["id"], "unauthorized", "Administrator access required.")
             return
         async with lock:
             changes = msg.get("changes")
@@ -46,15 +46,22 @@ async def async_setup(hass, config):
                     edit_theme, hass.config.path("themes"), filename, msg.get("theme"),
                     msg.get("revision"), changes
                 )
-            except (ValueError, OSError, yaml.YAMLError) as exc:
-                connection.send_error(msg["id"], "theme_error", str(exc))
+            except ThemeError as exc:
+                connection.send_error(msg["id"], exc.code, exc.name or exc.code)
+                return
+            except (ValueError, yaml.YAMLError):
+                connection.send_error(msg["id"], "yaml_error", "Invalid theme YAML.")
+                return
+            except OSError:
+                logging.getLogger(__name__).exception("Theme file access failed")
+                connection.send_error(msg["id"], "file_error", "Cannot access theme file.")
                 return
             if changes:
                 try:
                     await hass.services.async_call("frontend", "reload_themes", {}, blocking=True)
                 except Exception:
                     logging.getLogger(__name__).exception("Theme reload failed")
-                    result["warning"] = "Gespeichert. Bitte Themes manuell neu laden."
+                    result["warning"] = "manualReload"
             connection.send_result(msg["id"], result)
 
     @websocket_api.websocket_command({
@@ -64,7 +71,7 @@ async def async_setup(hass, config):
     @websocket_api.async_response
     async def delete_image(hass, connection, msg):
         if not connection.user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Nur für Administratoren.")
+            connection.send_error(msg["id"], "unauthorized", "Administrator access required.")
             return
         async with lock:
             try:
@@ -72,7 +79,7 @@ async def async_setup(hass, config):
             except Exception:
                 logging.getLogger(__name__).exception("Image usage check or deletion failed")
                 connection.send_error(msg["id"], "image_error",
-                                      "Prüfung oder Löschung fehlgeschlagen. Galerie aktualisieren und Protokoll prüfen.")
+                                      "Usage check or deletion failed.")
                 return
             connection.send_result(msg["id"], {"used_by": hits})
 
@@ -80,13 +87,13 @@ async def async_setup(hass, config):
     @websocket_api.async_response
     async def usage(hass, connection, msg):
         if not connection.user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Nur für Administratoren.")
+            connection.send_error(msg["id"], "unauthorized", "Administrator access required.")
             return
         try:
             result = await image_usage(hass)
         except Exception:
             logging.getLogger(__name__).exception("Image usage check failed")
-            connection.send_error(msg["id"], "usage_error", "Bildverwendung nicht prüfbar.")
+            connection.send_error(msg["id"], "usage_error", "Unable to check image usage.")
             return
         connection.send_result(msg["id"], result)
 
