@@ -10,6 +10,13 @@ const assert=require("node:assert/strict");
  await page.goto("http://localhost/theme-manager");
  await page.addScriptTag({path:"custom_components/theme_manager/theme-manager.js"});
  await page.evaluate(data=>{
+   // HA renders the card slot after the host has connected.
+   customElements.define("ha-card",class extends HTMLElement {
+     connectedCallback(){
+       const root=this.attachShadow({mode:"open"});
+       queueMicrotask(()=>root.append(document.createElement("slot")));
+     }
+   });
    const el=document.createElement("theme-manager-panel");
    const images=[{id:"old",name:"Berge.jpg"}];
    el.hass={fetchWithAuth:async (url,{method,body})=>{
@@ -138,7 +145,14 @@ const assert=require("node:assert/strict");
  await page.click("details details summary");
  await page.fill("#image","/local/new.jpg");
  await page.locator("#image").press("Tab");
+ const readColors = () => page.locator("main input,.tones i").evaluateAll(nodes=>
+   nodes.map(node=>node.value ?? getComputedStyle(node).backgroundColor));
+ const beforeLive = await readColors();
+ assert.ok(beforeLive.includes("30"));
+ assert.ok(beforeLive.includes("#109090"));
  await page.click("#live");
+ await page.waitForSelector("theme-manager-floating main input");
+ assert.deepEqual(await readColors(),beforeLive);
  await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue("--background-image").includes("new.jpg"));
  assert.equal(await page.inputValue("#image"),"/local/new.jpg");
  await page.click('#gallery button[title="bild.png"]');

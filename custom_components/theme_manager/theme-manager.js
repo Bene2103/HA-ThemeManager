@@ -356,7 +356,12 @@ class ThemeManager extends HTMLElement {
   syncColors() {
     // Let the browser resolve theme references without changing linked palette entries.
     const probe = document.createElement("span");
-    this.$("#sample").append(probe);
+    // The floating ha-card may not have rendered its slot yet. Resolve the
+    // same theme variables directly in our connected shadow root.
+    probe.style.cssText = this.$("#sample").style.cssText;
+    probe.style.position = "absolute";
+    probe.style.visibility = "hidden";
+    this.shadowRoot.append(probe);
     const ctx = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
     for (const c of this.controls) {
       c.tones.forEach(({field},i)=>{
