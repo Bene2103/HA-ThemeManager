@@ -1,0 +1,12 @@
+Example:
+  modes:
+    light:
+      background-image: "url('/local/light.png')"
+    dark:
+      background-image: "url('/local/dark.jpg')"
+      ha-card-background: rgba(0,0,0,0.3)
+  primary-color: "#109090"
+  lovelace-background: var(--background-image)
+  mdc-radio-unchecked-color: white
+  mdc-radio-unchecked-color: white
+  #card-mod-theme: "example"

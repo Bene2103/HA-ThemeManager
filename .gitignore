@@ -1,0 +1,6 @@
+.testdeps/
+__pycache__/
+BenTheme.yaml
+*.zip
+*.bak
+node_modules/

@@ -1,0 +1,52 @@
+# Theme Manager für Home Assistant
+
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration)
+[![Validate](https://github.com/Bene2103/HA-ThemeManager/actions/workflows/validate.yaml/badge.svg)](https://github.com/Bene2103/HA-ThemeManager/actions/workflows/validate.yaml)
+
+Bearbeite dein aktives YAML-Theme in der Seitenleiste. Probiere Farben, Transparenz und Hintergrundbilder direkt im Dashboard aus. Die Galerie zeigt, wo Bilder verwendet werden. Beim Speichern legt die Integration eine Sicherung an.
+
+## Installation über HACS
+
+1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Bene2103&repository=HA-ThemeManager&category=integration) oder in HACS über das Drei-Punkte-Menü ein benutzerdefiniertes Repository hinzufügen. Adresse `https://github.com/Bene2103/HA-ThemeManager`, Typ **Integration**.
+2. **Theme Manager** herunterladen. Alternativ das ZIP aus dem [Release](https://github.com/Bene2103/HA-ThemeManager/releases/latest) in `/config/custom_components/theme_manager/` entpacken. Dort muss direkt die Datei `manifest.json` liegen.
+3. In `/config/configuration.yaml` die Integration aktivieren. Vorhandene frontend-Einstellungen beibehalten, keinen zweiten frontend-Block anlegen. Das folgende Beispiel bindet den Ordner themes ein.
+
+```yaml
+frontend:
+  themes: !include_dir_merge_named themes
+
+theme_manager: {}
+```
+
+4. Konfiguration prüfen und Home Assistant neu starten. Als Administrator im Profil ein installiertes YAML-Theme wählen und **Theme Manager** in der Seitenleiste öffnen. Das Panel lädt die Oberfläche automatisch.
+5. Bei einem Update von Version 0.6 oder älter die bisherige Ressource /local/theme-manager.js entfernen. Nur für die optionale alte Dashboard-Karte die Moduladresse auf /theme-manager-assets/theme-manager.js ändern und den Eintrag file unter theme_manager beibehalten. Browser vollständig neu laden.
+
+Die Integration sucht rekursiv in /config/themes/ nach einer eindeutigen .yaml-Datei mit dem ausgewählten Theme-Namen. Das eingebaute Standarddesign lässt sich nicht bearbeiten. Nur Administratoren dürfen Themes bearbeiten. Sichere vor der ersten Nutzung die Theme-Dateien. Die erste öffentliche Version wurde mit simuliertem Home Assistant getestet.
+
+## Live-Vorschau
+
+Dashboard oben auswählen und **Live im Dashboard** drücken. Das echte Dashboard bleibt interaktiv. Änderungen an Geräten wirken normal. Der schwebende Editor lässt sich einklappen. Zurück zum Theme Manager in der Seitenleiste übernimmt den Entwurf bei unveränderter Datei. **Beenden** entfernt die Vorschau. Ein Neuladen des Browser-Tabs oder Profil-Themewechsel beendet die Live-Sitzung und verwirft offene Änderungen.
+
+Der obere Modusschalter bestimmt die Vorschau, die Bereichsauswahl darunter die bearbeiteten Werte. Für BenTheme unter Global nach orange-color suchen und die Farbe ändern. Der Pfeil setzt das Feld zurück. Die Vorschau überschreibt Theme-Variablen nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
+
+## Hintergrund
+
+Im gewünschten Modus **Hintergrund** öffnen und **Bild hochladen** wählen. JPG, PNG und GIF bis 9 MiB sind möglich. Der Upload geht sofort an die Bildverwaltung von Home Assistant. Die Galerie zeigt auch vorhandene Bilder dieser Bildverwaltung. Eine Miniatur anklicken, um das Original als Hintergrund auszuwählen. Die Auswahl ist markiert. **Galerie aktualisieren** liest die Liste erneut ein.
+
+**Speichern** übernimmt die Auswahl ins Theme. Beim Verwerfen bleibt das hochgeladene Bild in der Bildverwaltung. Wer die direkte Bildadresse kennt, kann das Original ohne Anmeldung abrufen. Nur geeignete Bilder hochladen. Dateien in /config/www werden nicht automatisch in der Galerie angezeigt.
+
+**Verwendung anzeigen** – Beim Öffnen und über „Galerie aktualisieren“ prüft die Galerie alle Bilder gemeinsam. Unter jeder Miniatur stehen die erkannten Dashboard-Pfade, Profilnamen und Themes. Änderungen im Entwurf erscheinen sofort mit ihrem Modus. „Keine Treffer“ bedeutet, dass die Prüfung keine direkten Verweise gefunden hat. Bei „Status offen“ läuft die Prüfung noch oder sie ist fehlgeschlagen. Solange eine Verwendung bekannt ist oder der Status offen ist, bleibt Löschen gesperrt. Änderungen anderer Benutzer werden beim Aktualisieren sichtbar.
+
+**Bilder löschen** – Unter dem gewünschten Vorschaubild auf **Löschen** klicken und die Rückfrage bestätigen. Das Original wird sofort aus der gemeinsamen Bildverwaltung von Home Assistant entfernt. Die YAML-Sicherung enthält keine Bilder. Direkte Bildverweise im geladenen Entwurf und in den geladenen Themes blockieren das Löschen. In diesem Fall zuerst das Bild in allen betroffenen Modi ersetzen oder entfernen und speichern. Nach der Bestätigung prüft der Server alle registrierten Lovelace-Dashboards (einschließlich YAML), gespeicherte Frontend-Einstellungen aller Benutzer und Personenbilder. Ein Treffer blockiert das Löschen. Die Galerie nennt den Dashboard-Pfad bzw. die Art des Profilverweises. Bei einem Prüffehler wird der Löschvorgang abgebrochen. Die Prüfung verwendet interne Home-Assistant-Schnittstellen. Bei inkompatiblen Versionen bitte das Protokoll prüfen.
+
+Die Prüfung erkennt direkte Bild-IDs, auch in verschachtelten Einstellungen und Vorschaubild-URLs. Dynamisch zusammengesetzte Adressen, externe Systeme und ungespeicherte Änderungen anderer Sitzungen sind nicht zuverlässig erkennbar. Sie gilt nur für das Löschen über diese Galerie. Nach dem Update Home Assistant neu starten und alle geöffneten Theme-Manager-Tabs vollständig neu laden.
+
+Alternativ die Adresse manuell eingeben. Eine vorhandene Bildadresse wie /local/themes/urlaub.jpg oder eine HTTPS-Adresse eintragen und das Feld verlassen. Position und Größe wählen. Ohne Bild entfernt das Bild. Farbe bearbeiten zeigt die Variable primary-background-color an. Bei BenTheme sind Bild und Farbe je Modus getrennt. Bei globalem Bildfeld gilt die Änderung für beide Modi. Der Editor nutzt bestehende Felder background-image oder lovelace-background.
+
+Für manuelle /local/-Adressen die Bilder vorab unter /config/www/themes/ ablegen. Dateien unter /local/ sind öffentlich abrufbar. Die Vorlage enthält im hellen Modus einen /config/-Pfad, den du durch eine erreichbare Bildadresse ersetzen solltest. Das ZIP enthält keine Fotos.
+
+## Sicherung und Einschränkungen
+
+Speichern ersetzt geänderte Werte durch YAML-Strings, legt die vorherige Version neben der Datei als .yaml.bak ab und ruft frontend.reload_themes auf. Bei einem Konflikt offene Änderungen kopieren und Neu laden wählen. Zur Wiederherstellung die .yaml.bak über die .yaml kopieren und frontend.reload_themes ausführen. Die Integration benötigt Schreibrechte im Theme-Ordner.
+
+Unterstützt werden einzelne Themes mit einzeiligen skalaren Werten und optionalen Modi light und dark. Keine Includes, Tags, Aliase oder Anker in der Datei. Mehrzeilige Blöcke bleiben unberührt.
