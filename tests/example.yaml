@@ -5,8 +5,22 @@ Example:
     dark:
       background-image: "url('/local/dark.jpg')"
       ha-card-background: rgba(0,0,0,0.3)
-  primary-color: "#109090"
+  primary-color: var(--teal-color)
+  teal-color: "#109090"
+  primary-background-color: "#333333"
+  primary-text-color: rgba(255,255,255,0.96)
   lovelace-background: var(--background-image)
   mdc-radio-unchecked-color: white
   mdc-radio-unchecked-color: white
   #card-mod-theme: "example"
+  ha-color-primary-05: "#aabbcc"
+  ha-color-primary-10: "#aabbcc"
+  ha-color-primary-20: "#aabbcc"
+  ha-color-primary-30: "#aabbcc"
+  ha-color-primary-40: "#aabbcc"
+  ha-color-primary-50: "#aabbcc"
+  ha-color-primary-60: "#aabbcc"
+  ha-color-primary-70: "#aabbcc"
+  ha-color-primary-80: "#aabbcc"
+  ha-color-primary-90: "#aabbcc"
+  ha-color-primary-95: "#aabbcc"

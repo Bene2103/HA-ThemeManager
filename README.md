@@ -23,16 +23,24 @@ frontend:
 theme_manager: {}
 ```
 
-4. Konfiguration prüfen und Home Assistant neu starten. Als Administrator im Profil ein installiertes YAML-Theme wählen und **Theme Manager** in der Seitenleiste öffnen. Das Panel lädt die Oberfläche automatisch.
+4. Konfiguration prüfen und Home Assistant neu starten. Als Administrator **Theme Manager** in der Seitenleiste öffnen und unter **Mein Theme** ein installiertes Theme wählen. Das Panel lädt die Oberfläche automatisch.
 5. Bei einem Update von Version 0.6 oder älter die bisherige Ressource /local/theme-manager.js entfernen. Nur für die optionale alte Dashboard-Karte die Moduladresse auf /theme-manager-assets/theme-manager.js ändern und den Eintrag file unter theme_manager beibehalten. Browser vollständig neu laden.
 
 Die Integration sucht rekursiv in /config/themes/ nach einer eindeutigen .yaml-Datei mit dem ausgewählten Theme-Namen. Das eingebaute Standarddesign lässt sich nicht bearbeiten. Nur Administratoren dürfen Themes bearbeiten. Sichere vor der ersten Nutzung die Theme-Dateien. Die erste öffentliche Version wurde mit simuliertem Home Assistant getestet.
+
+## Mein Theme
+
+Im Hauptfenster aktiviert **Mein Theme** die Auswahl direkt für dein Benutzerprofil. **Automatisch** folgt der Servervorgabe. Das Home-Assistant-Standarddesign lässt sich auswählen, aber nicht bearbeiten. Der Name unter dem Menü zeigt das aktive Theme. Bei offenen Änderungen kannst du den Wechsel abbrechen und zuerst speichern. Der Schalter Hell/Dunkel bleibt für die Vorschau zuständig.
+
+## Automatische Farbabstufungen
+
+Wenn du die Hauptfarbe änderst, berechnet der Editor die vorhandenen Farbstufen im selben Bereich neu. Die Mitte entspricht der Hauptfarbe. Links werden die Farben dunkler, rechts heller. **Abstufungen erzeugen** berechnet die Palette zur bisherigen Hauptfarbe. Der Pfeil setzt Hauptfarbe und Palette gemeinsam zurück. Erst **Speichern** übernimmt die Änderung. Ohne passende Farbstufen im Theme bleibt der Regler für die Hauptfarbe unverändert.
 
 ## Live-Vorschau
 
 Dashboard oben auswählen und **Live im Dashboard** drücken. Das echte Dashboard bleibt interaktiv. Änderungen an Geräten wirken normal. Der schwebende Editor lässt sich einklappen. Zurück zum Theme Manager in der Seitenleiste übernimmt den Entwurf bei unveränderter Datei. **Beenden** entfernt die Vorschau. Ein Neuladen des Browser-Tabs oder Profil-Themewechsel beendet die Live-Sitzung und verwirft offene Änderungen.
 
-Der obere Modusschalter bestimmt die Vorschau, die Bereichsauswahl darunter die bearbeiteten Werte. Für BenTheme unter Global nach orange-color suchen und die Farbe ändern. Der Pfeil setzt das Feld zurück. Die Vorschau überschreibt Theme-Variablen nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
+Wähle Hell oder Dunkel und tippe auf ein Farbfeld. Unter jedem Namen steht, für welche Modi die Farbe gilt. Für Karten und Kopfzeile lässt sich die Deckkraft einstellen. Der Pfeil setzt die Farbe zurück. Die Vorschau gilt nur im aktuellen Tab. Eigene Karten- und Ansichtsdesigns oder explizite Dashboard-Hintergründe können Vorrang haben. Die Basisfarben des HA-Standardmodus wechseln beim Umschalten der Vorschau nicht automatisch. **Speichern** ändert das Theme für alle Benutzer dieses Themes.
 
 ## Hintergrund
 
@@ -46,7 +54,7 @@ Im gewünschten Modus **Hintergrund** öffnen und **Bild hochladen** wählen. JP
 
 Die Prüfung erkennt direkte Bild-IDs, auch in verschachtelten Einstellungen und Vorschaubild-URLs. Dynamisch zusammengesetzte Adressen, externe Systeme und ungespeicherte Änderungen anderer Sitzungen sind nicht zuverlässig erkennbar. Sie gilt nur für das Löschen über diese Galerie. Nach dem Update Home Assistant neu starten und alle geöffneten Theme-Manager-Tabs vollständig neu laden.
 
-Alternativ die Adresse manuell eingeben. Eine vorhandene Bildadresse wie /local/themes/urlaub.jpg oder eine HTTPS-Adresse eintragen und das Feld verlassen. Position und Größe wählen. Ohne Bild entfernt das Bild. Farbe bearbeiten zeigt die Variable primary-background-color an. Bei BenTheme sind Bild und Farbe je Modus getrennt. Bei globalem Bildfeld gilt die Änderung für beide Modi. Der Editor nutzt bestehende Felder background-image oder lovelace-background.
+Unter „Eigene Bildadresse“ kannst du alternativ einen lokalen Pfad oder eine HTTPS-Adresse eintragen. Wähle Position und Größe oder klicke „Ohne Bild“, um die Hintergrundfarbe zu sehen.
 
 Für manuelle /local/-Adressen die Bilder vorab unter /config/www/themes/ ablegen. Dateien unter /local/ sind öffentlich abrufbar. Die Vorlage enthält im hellen Modus einen /config/-Pfad, den du durch eine erreichbare Bildadresse ersetzen solltest. Das ZIP enthält keine Fotos.
 
